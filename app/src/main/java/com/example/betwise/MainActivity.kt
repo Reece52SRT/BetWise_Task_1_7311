@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
           viewModel() is a jet-helper
 
           Create the viewmodel once
+
      */
     // enableEdgeToEdge allows our app content to draw nicely edge-to-edge on newer Android devices
     // This is not required for the login/register login, but it is good modern practice.
