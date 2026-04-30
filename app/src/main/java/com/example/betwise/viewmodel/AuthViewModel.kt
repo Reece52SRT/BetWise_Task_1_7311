@@ -12,18 +12,18 @@ import kotlinx.coroutines.launch
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
-    //Calling our dao
     private val userDao = BetWiseDatabase.getDatabase(application).userDao()
 
-    //Tell the User state registration
     private val _registerMessage = MutableStateFlow("")
     val registerMessage: StateFlow<String> = _registerMessage.asStateFlow()
 
-    //State of login
     private val _loginMessage = MutableStateFlow("")
     val loginMessage: StateFlow<String> = _loginMessage.asStateFlow()
 
-    //User data for user table
+    // Holds the logged-in User's ID to link data
+    var loggedInUserId: Int? = null
+        private set
+
     fun registerUser(
         fullName: String,
         email: String,
@@ -42,34 +42,28 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 return
             }
 
-            //Email Validation
             !email.contains("@") || !email.contains(".") -> {
                 _registerMessage.value = "Please enter a valid email address."
                 return
             }
 
-            //Password length less than 6 then error
             password.length < 6 -> {
                 _registerMessage.value = "Password must be at least 6 characters long."
                 return
             }
 
-            //Making sure passwords match
             password != confirmPassword -> {
                 _registerMessage.value = "Passwords do not match."
                 return
             }
         }
 
-        //Launch
         viewModelScope.launch {
-            //Got username from dao
             val existingUser = userDao.getUserByUsername(username)
 
             if (existingUser != null) {
                 _registerMessage.value = "That username already exists."
             } else {
-                //Insert command is being allowed by the dao
                 userDao.insertUser(
                     UserEntity(
                         fullName = fullName.trim(),
@@ -101,6 +95,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             val user = userDao.loginUser(username.trim(), password)
 
             if (user != null) {
+                loggedInUserId = user.id // Save the ID for tracking linked session operations
                 _loginMessage.value = "Login successful."
                 onSuccess()
             } else {
